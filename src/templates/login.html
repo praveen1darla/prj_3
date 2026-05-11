@@ -156,7 +156,7 @@
 <div class="auth-container">
     <div class="cyber-card">
         <div class="auth-header">
-            <div class="shield-icon">🛡️</div>
+            <a href="/admin/login" class="shield-icon" title="Admin Access">🛡️</a>
             <h1 class="cyber-title">CYBERSECURE</h1>
             <p class="cyber-subtitle">Student Login Portal</p>
         </div>
@@ -200,7 +200,6 @@
         if (loginForm) {
             loginForm.addEventListener('submit', function (e) {
                 // Voice will be triggered on failed login response from server
-                // For now, we capture if there's an error on page load
                 {% if error %}
                 if (typeof CyberVoice !== 'undefined') {
                     CyberVoice.failedLoginAlert(1);
@@ -208,37 +207,6 @@
                 {% endif %}
             });
         }
-
-        // Lockout timer
-        {% if lockout_seconds %}
-        (function () {
-            let remaining = {{ lockout_seconds }};
-            const overlay = document.getElementById('lockoutOverlay');
-            if (overlay) {
-                overlay.classList.add('show');
-
-                // VOICE ALERT for lockout
-                if (typeof CyberVoice !== 'undefined') {
-                    CyberVoice.accountLockoutAlert(remaining);
-                }
-
-                function updateTimer() {
-                    if (remaining <= 0) {
-                        overlay.classList.remove('show');
-                        if (typeof CyberVoice !== 'undefined') {
-                            CyberVoice.speak('Account lockout expired. You may now try logging in again.');
-                        }
-                        return;
-                    }
-                    const timerElem = document.getElementById('lockoutTimer');
-                    if (timerElem) timerElem.textContent = remaining;
-                    remaining--;
-                    setTimeout(updateTimer, 1000);
-                }
-                updateTimer();
-            }
-        })();
-        {% endif %}
     });
 </script>
 {% endblock %}
