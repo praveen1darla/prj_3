@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Welcome Animation{% endblock %}
+
+{% block extra_head %}
+	<link rel="stylesheet" href="/static/css/welcome_animated.css">
+{% endblock %}
+
+{% block content %}
+<div class="welcome-animated-bg">
+	<canvas id="shieldCanvas"></canvas>
+	<canvas id="dataFlowCanvas"></canvas>
+	<div class="circle-container">
+		<canvas id="circleCanvas" width="300" height="300"></canvas>
+	</div>
+	<div class="flying-text-container">
+		<span id="flyingText"></span>
+	</div>
+	<audio id="soundEffect" src="/static/sounds/welcome.mp3" preload="auto"></audio>
+	<audio id="voiceEffect" src="/static/sounds/voice_intro.mp3" preload="auto"></audio>
+	<button id="continueBtn" class="continue-btn" style="display:none;">Continue</button>
+</div>
+<script src="/static/js/welcome_animated.js"></script>
+{% endblock %}
+
+

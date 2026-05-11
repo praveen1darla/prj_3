@@ -1,0 +1,612 @@
+{% extends "base.html" %}
+{% block title %}Login - CyberSecure{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Arial', sans-serif;
+        color: #00ff00;
+        overflow: hidden;
+    }
+
+    .auth-container {
+        width: 100%;
+        max-width: 500px;
+        padding: 20px;
+    }
+
+    .cyber-card {
+        background: rgba(20, 20, 40, 0.95);
+        border: 2px solid #00ff00;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .shield-icon {
+        font-size: 56px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        user-select: none;
+    }
+
+    .shield-icon:hover {
+        transform: scale(1.1);
+        text-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+    }
+
+    .shield-hint {
+        font-size: 11px;
+        color: rgba(0, 255, 0, 0.5);
+        margin-bottom: 15px;
+    }
+
+    .cyber-title {
+        font-size: 28px;
+        text-shadow: 0 0 10px #00ff00;
+        margin: 10px 0;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .cyber-subtitle {
+        font-size: 13px;
+        color: rgba(0, 255, 0, 0.7);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .cyber-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .cyber-input {
+        width: 100%;
+        padding: 12px;
+        background: rgba(0, 255, 0, 0.1);
+        border: 1px solid #00ff00;
+        color: #00ff00;
+        border-radius: 5px;
+        font-size: 14px;
+        font-family: 'Courier New', monospace;
+    }
+
+    .cyber-input::placeholder {
+        color: rgba(0, 255, 0, 0.5);
+    }
+
+    .cyber-input:focus {
+        outline: none;
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+    }
+
+    .cyber-btn {
+        width: 100%;
+        padding: 12px;
+        background: #00ff00;
+        color: #1a1a2e;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .cyber-btn:hover {
+        background: #00cc00;
+        box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .cyber-link {
+        color: #00ff00;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .cyber-link:hover {
+        text-decoration: underline;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 13px;
+        border-left: 4px solid;
+    }
+
+    .alert-danger {
+        background: rgba(255, 68, 68, 0.1);
+        border-left-color: #ff4444;
+        color: #ff6666;
+    }
+
+    .alert-critical {
+        background: rgba(255, 0, 0, 0.15);
+        border-left-color: #ff0000;
+        color: #ff0000;
+    }
+
+    /* ADMIN SECRET MODAL */
+    .admin-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .admin-modal.show {
+        display: flex;
+    }
+
+    .admin-modal-content {
+        background: rgba(20, 20, 40, 0.98);
+        border: 3px solid #00ff00;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 30px rgba(0, 255, 0, 0.6);
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+        animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .admin-modal h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 10px #00ff00;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .admin-modal-close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        color: #ff4444;
+        font-size: 28px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .admin-modal-close:hover {
+        text-shadow: 0 0 10px #ff4444;
+    }
+
+    .admin-modal input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        background: rgba(0, 255, 0, 0.1);
+        border: 1px solid #00ff00;
+        color: #00ff00;
+        border-radius: 5px;
+    }
+
+    .admin-modal button {
+        width: 100%;
+        padding: 10px;
+        background: #00ff00;
+        color: #1a1a2e;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    /* CRITICAL ALERT */
+    .critical-alert {
+        display: none;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 0, 0, 0.95);
+        border: 3px solid #ff0000;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 380px;
+        z-index: 2000;
+        box-shadow: 0 0 40px rgba(255, 0, 0, 0.9);
+        animation: alertPulse 0.5s infinite alternate;
+    }
+
+    @keyframes alertPulse {
+        from {
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+        }
+
+        to {
+            box-shadow: 0 0 50px rgba(255, 0, 0, 1);
+        }
+    }
+
+    .critical-alert.show {
+        display: block;
+    }
+
+    .alert-title {
+        color: #fff;
+        font-weight: bold;
+        font-size: 15px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .alert-message {
+        color: #fff;
+        font-size: 13px;
+        margin-bottom: 12px;
+        line-height: 1.4;
+    }
+
+    .alert-close {
+        background: #ff0000;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+    }
+
+    /* RADAR */
+    .radar {
+        width: 80px;
+        height: 80px;
+        margin: 15px auto;
+        position: relative;
+    }
+
+    .radar-circle {
+        border: 2px solid #ff4444;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: radarPulse 2s infinite;
+    }
+
+    .radar-circle:nth-child(1) {
+        width: 70px;
+        height: 70px;
+        animation-delay: 0s;
+    }
+
+    .radar-circle:nth-child(2) {
+        width: 50px;
+        height: 50px;
+        animation-delay: 0.4s;
+    }
+
+    .radar-circle:nth-child(3) {
+        width: 30px;
+        height: 30px;
+        animation-delay: 0.8s;
+    }
+
+    .radar-dot {
+        width: 8px;
+        height: 8px;
+        background: #ff4444;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    @keyframes radarPulse {
+        0% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+        }
+    }
+
+    /* LOCKOUT */
+    .lockout-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 0, 0, 0.95);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .lockout-overlay.show {
+        display: flex;
+    }
+
+    .lockout-box {
+        text-align: center;
+        padding: 40px;
+        max-width: 450px;
+        width: 90%;
+    }
+
+    .lockout-shield {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: lockShake 0.6s infinite alternate;
+    }
+
+    @keyframes lockShake {
+        from {
+            transform: rotate(-3deg);
+        }
+
+        to {
+            transform: rotate(3deg);
+        }
+    }
+
+    .lockout-title {
+        font-size: 20px;
+        color: #ff0000;
+        font-weight: bold;
+        margin-bottom: 15px;
+        text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    }
+
+    .lockout-timer {
+        font-size: 48px;
+        color: #ff0000;
+        font-weight: bold;
+        margin: 20px 0;
+        font-family: 'Orbitron', sans-serif;
+        text-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="cyber-card">
+        <div class="auth-header">
+            <div class="shield-icon" id="shieldIcon" title="Double-click for secret access">🛡️</div>
+            <div class="shield-hint">(Double-click shield for admin access)</div>
+            <h1 class="cyber-title">CYBERSECURE</h1>
+            <p class="cyber-subtitle">Student Login Portal</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger">
+            <strong>❌ Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login" id="studentLoginForm">
+            <div class="form-group">
+                <label class="cyber-label"><i class="fas fa-user"></i> Student ID</label>
+                <input type="text" name="student_id" class="cyber-input" placeholder="Enter Student ID" required>
+            </div>
+
+            <div class="form-group">
+                <label class="cyber-label"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" name="password" class="cyber-input" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="cyber-btn">
+                <i class="fas fa-sign-in-alt"></i> LOGIN
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="/signup" class="cyber-link">Sign Up</a>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN SECRET MODAL -->
+<div class="admin-modal" id="adminModal">
+    <div class="admin-modal-content">
+        <div class="admin-modal-close" onclick="closeAdminModal()">✕</div>
+        <h2>🔐 Admin Verification</h2>
+        <p style="margin-bottom: 20px; color: #00ff00;">Enter Admin Password:</p>
+        <input type="password" id="adminVerifyPass" placeholder="Admin password"
+            onkeypress="if(event.key==='Enter') verifyAdminPassword()">
+        <button onclick="verifyAdminPassword()">Verify Access</button>
+    </div>
+</div>
+
+<!-- CRITICAL ALERT NOTIFICATION -->
+<div class="critical-alert" id="criticalAlert">
+    <div class="radar">
+        <div class="radar-circle"></div>
+        <div class="radar-circle"></div>
+        <div class="radar-circle"></div>
+        <div class="radar-dot"></div>
+    </div>
+    <div class="alert-title">🚨 CRITICAL SECURITY ALERT</div>
+    <div class="alert-message" id="alertMessage">Security incident detected!</div>
+    <button class="alert-close" onclick="closeAlert()">Acknowledge</button>
+</div>
+
+<!-- ACCOUNT LOCKOUT OVERLAY -->
+<div class="lockout-overlay" id="lockoutOverlay">
+    <div class="lockout-box">
+        <div class="lockout-shield">🔒</div>
+        <div class="lockout-title">ACCOUNT TEMPORARILY LOCKED</div>
+        <p style="color: #ff6666; margin-bottom: 20px;">
+            Too many failed login attempts detected.<br>
+            Please wait before trying again.
+        </p>
+        <div class="lockout-timer" id="lockoutTimer">59</div>
+        <p style="color: #ff6666; font-size: 12px;">seconds remaining</p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/voice_assistant.js"></script>
+<script>
+    let shieldClickCount = 0;
+    let shieldClickTimeout;
+
+    document.getElementById('shieldIcon').addEventListener('click', function () {
+        shieldClickCount++;
+        clearTimeout(shieldClickTimeout);
+
+        if (shieldClickCount === 2) {
+            openAdminModal();
+            shieldClickCount = 0;
+        }
+
+        shieldClickTimeout = setTimeout(() => {
+            shieldClickCount = 0;
+        }, 500);
+    });
+
+    function openAdminModal() {
+        document.getElementById('adminModal').classList.add('show');
+        document.getElementById('adminVerifyPass').focus();
+    }
+
+    function closeAdminModal() {
+        document.getElementById('adminModal').classList.remove('show');
+        document.getElementById('adminVerifyPass').value = '';
+    }
+
+    function verifyAdminPassword() {
+        const password = document.getElementById('adminVerifyPass').value;
+        const correctPassword = 'KIET@TEAM3';
+
+        if (password === correctPassword) {
+            closeAdminModal();
+            window.location.href = '/admin/login';
+        } else {
+            showCriticalAlert('Wrong admin password! Unauthorized access attempt detected!');
+
+            // VOICE ALERT
+            if (typeof CyberVoice !== 'undefined') {
+                CyberVoice.adminPasswordFailureAlert();
+            }
+
+            document.getElementById('adminVerifyPass').value = '';
+
+            // Log security incident
+            fetch('/api/log-security-incident', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    incident_type: 'ADMIN_PASSWORD_FAILURE',
+                    details: 'Failed admin panel access attempt',
+                    timestamp: new Date().toISOString()
+                })
+            });
+        }
+    }
+
+    function showCriticalAlert(message) {
+        const alert = document.getElementById('criticalAlert');
+        document.getElementById('alertMessage').textContent = message;
+        alert.classList.add('show');
+
+        setTimeout(() => {
+            alert.classList.remove('show');
+        }, 5000);
+    }
+
+    function closeAlert() {
+        document.getElementById('criticalAlert').classList.remove('show');
+    }
+
+    // Handle failed login with voice
+    document.getElementById('studentLoginForm').addEventListener('submit', function (e) {
+        // Voice will be triggered on failed login response from server
+        // For now, we capture if there's an error on page load
+        {% if error %}
+        if (typeof CyberVoice !== 'undefined') {
+            CyberVoice.failedLoginAlert(1);
+        }
+        {% endif %}
+    });
+
+    // Lockout timer
+    {% if lockout_seconds %}
+    (function () {
+        let remaining = {{ lockout_seconds }
+    };
+    const overlay = document.getElementById('lockoutOverlay');
+    overlay.classList.add('show');
+
+    // VOICE ALERT for lockout
+    if (typeof CyberVoice !== 'undefined') {
+        CyberVoice.accountLockoutAlert(remaining);
+    }
+
+    function updateTimer() {
+        if (remaining <= 0) {
+            overlay.classList.remove('show');
+            if (typeof CyberVoice !== 'undefined') {
+                CyberVoice.speak('Account lockout expired. You may now try logging in again.');
+            }
+            return;
+        }
+        document.getElementById('lockoutTimer').textContent = remaining;
+        remaining--;
+        setTimeout(updateTimer, 1000);
+    }
+    updateTimer();
+    }) ();
+    {% endif %}
+
+    // Keyboard shortcut: Ctrl+Shift+K to open admin modal (alternative)
+    document.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.shiftKey && e.key === 'K') {
+            e.preventDefault();
+            openAdminModal();
+        }
+    });
+</script>
+{% endblock %}

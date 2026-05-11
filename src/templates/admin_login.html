@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+
+{% block extra_head %}
+<style>
+    .login-container {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 10;
+    }
+
+    .login-card {
+        background: rgba(10, 10, 20, 0.9);
+        border: 1px solid var(--neon-green);
+        width: 400px;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 0 30px rgba(0, 255, 0, 0.15);
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .login-card h1 {
+        font-family: var(--font-display);
+        color: var(--neon-green);
+        letter-spacing: 4px;
+        margin-bottom: 30px;
+        font-size: 24px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 11px;
+        color: var(--neon-green);
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        background: rgba(0, 20, 0, 0.3);
+        border: 1px solid #1a1a2e;
+        border-radius: 6px;
+        color: #fff;
+        font-family: var(--font-mono);
+        outline: none;
+        transition: all 0.3s;
+    }
+
+    .form-group input:focus {
+        border-color: var(--neon-green);
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #003300, #006600);
+        border: 1px solid var(--neon-green);
+        color: var(--neon-green);
+        font-family: var(--font-display);
+        letter-spacing: 3px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-login:hover {
+        background: linear-gradient(135deg, #004400, #008800);
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+    }
+
+    .error-msg {
+        color: #ff5555;
+        font-size: 13px;
+        margin-bottom: 20px;
+        font-family: var(--font-mono);
+        padding: 12px;
+        background: rgba(255, 85, 85, 0.1);
+        border-left: 3px solid #ff5555;
+        border-radius: 4px;
+    }
+
+    .critical-alert {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(255, 20, 20, 0.95);
+        border: 2px solid #ff0000;
+        padding: 40px;
+        border-radius: 12px;
+        z-index: 2000;
+        text-align: center;
+        display: none;
+        min-width: 400px;
+        box-shadow: 0 0 50px rgba(255, 0, 0, 0.5);
+    }
+
+    .critical-alert.show {
+        display: block;
+        animation: pulse 0.5s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        50% {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+    }
+
+    .critical-alert h2 {
+        color: #ffff00;
+        font-size: 24px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 10px rgba(255, 255, 0, 0.5);
+    }
+
+    .critical-alert p {
+        color: #fff;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .lockout-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.95);
+        display: none;
+        z-index: 1500;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lockout-overlay.show {
+        display: flex;
+    }
+
+    .lockout-box {
+        text-align: center;
+        background: rgba(20, 10, 10, 0.9);
+        border: 2px solid #ff5555;
+        padding: 50px;
+        border-radius: 12px;
+        color: #ff5555;
+    }
+
+    .lockout-shield {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: shake 0.5s infinite;
+    }
+
+    @keyframes shake {
+
+        0%,
+        100% {
+            transform: rotate(0deg);
+        }
+
+        25% {
+            transform: rotate(-5deg);
+        }
+
+        75% {
+            transform: rotate(5deg);
+        }
+    }
+
+    .lockout-title {
+        font-size: 24px;
+        font-family: var(--font-display);
+        margin-bottom: 20px;
+        color: #ff5555;
+        text-shadow: 0 0 10px rgba(255, 85, 85, 0.5);
+    }
+
+    .lockout-timer {
+        font-size: 48px;
+        font-family: var(--font-mono);
+        font-weight: bold;
+        color: #ffff00;
+        margin: 30px 0;
+        text-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- CRITICAL ALERT NOTIFICATION -->
+<div class="critical-alert" id="criticalAlert">
+    <h2>🚨 CRITICAL SECURITY ALERT</h2>
+    <p id="alertMessage">Security incident detected!</p>
+</div>
+
+<!-- ADMIN LOCKOUT OVERLAY -->
+<div class="lockout-overlay" id="lockoutOverlay">
+    <div class="lockout-box">
+        <div class="lockout-shield">🔒</div>
+        <div class="lockout-title">ADMIN ACCOUNT LOCKED</div>
+        <p style="color: #ff6666; margin-bottom: 20px;">
+            Too many failed login attempts detected.<br>
+            Please wait before trying again.
+        </p>
+        <div class="lockout-timer" id="lockoutTimer">59</div>
+        <p style="color: #ff6666; font-size: 14px;">seconds remaining</p>
+    </div>
+</div>
+
+<!-- IP BLOCKED OVERLAY -->
+<div class="lockout-overlay" id="ipBlockedOverlay">
+    <div class="lockout-box">
+        <div class="lockout-shield">🚫</div>
+        <div class="lockout-title">IP ADDRESS BLOCKED</div>
+        <p style="color: #ff6666; margin-bottom: 20px;">
+            Your IP address has been blocked due to<br>
+            multiple failed login attempts.
+        </p>
+        <p style="color: #ffff00; font-size: 16px; margin-bottom: 20px;">
+            IP: {{ ip_address or 'UNKNOWN' }}
+        </p>
+        {% if permanently_blocked %}
+        <p style="color: #ff4444; font-size: 12px;">
+            ⚠️ PERMANENT BLOCK<br>
+            Contact your administrator to request an unblock.
+        </p>
+        {% else %}
+        <p style="color: #ff6666; font-size: 12px;">
+            Please wait before trying again.
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="login-container">
+    <div class="login-card">
+        <h1>ADMIN ACCESS</h1>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        {% if sql_injection_detected %}
+        <script>
+            if (typeof CyberVoice !== 'undefined') {
+                CyberVoice.sqlInjectionAlert();
+            }
+        </script>
+        {% endif %}
+
+        <form method="POST" id="adminLoginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            <button type="submit" class="btn-login" onclick="CyberSound.click()">INITIALIZE AUTH</button>
+        </form>
+    </div>
+</div>
+
+<script src="/static/js/voice_assistant.js"></script>
+<script>
+    // Display IP blocked overlay
+    {% if ip_blocked %}
+    (function () {
+        const overlay = document.getElementById('ipBlockedOverlay');
+        overlay.classList.add('show');
+
+        // Voice alert for IP block
+        if (typeof CyberVoice !== 'undefined') {
+            {% if permanently_blocked %}
+            CyberVoice.ipPermanentlyBlockedAlert('{{ ip_address }}');
+            {% else %}
+            CyberVoice.ipBlockedAlert('{{ ip_address }}');
+            {% endif %}
+        }
+    })();
+    {% endif %}
+
+    // Display lockout if admin is currently locked
+    {% if admin_locked %}
+    (function () {
+        const overlay = document.getElementById('lockoutOverlay');
+        overlay.classList.add('show');
+        let remaining = {{ lockout_seconds }}
+    };
+
+    // Voice alert for lockout
+    if (typeof CyberVoice !== 'undefined') {
+        CyberVoice.accountLockoutAlert(remaining);
+    }
+
+    function updateTimer() {
+        if (remaining <= 0) {
+            overlay.classList.remove('show');
+            if (typeof CyberVoice !== 'undefined') {
+                CyberVoice.speak('Admin account lockout expired. You may now try logging in again.');
+            }
+            return;
+        }
+        document.getElementById('lockoutTimer').textContent = remaining;
+        remaining--;
+        setTimeout(updateTimer, 1000);
+    }
+    updateTimer();
+    }) ();
+    {% endif %}
+
+    // Voice alert for SQL injection
+    {% if sql_injection_detected %}
+    setTimeout(() => {
+        const alert = document.getElementById('criticalAlert');
+        alert.classList.add('show');
+        document.getElementById('alertMessage').textContent = 'SQL Injection attack detected! Access blocked.';
+        setTimeout(() => alert.classList.remove('show'), 5000);
+    }, 500);
+    {% endif %}
+
+    // Form submission with voice feedback
+    document.getElementById('adminLoginForm').addEventListener('submit', function (e) {
+        const username = document.querySelector('input[name="username"]').value;
+        const password = document.querySelector('input[name="password"]').value;
+
+        if (!username || !password) {
+            if (typeof CyberVoice !== 'undefined') {
+                CyberVoice.alertVoice('Please enter both username and password.', 'MEDIUM');
+            }
+        }
+    });
+</script>
+{% endblock %}

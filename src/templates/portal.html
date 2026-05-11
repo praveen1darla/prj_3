@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Access Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+    .portal-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* ── Rotating Shield ── */
+    .portal-shield {
+        width: 150px;
+        height: 150px;
+        margin-bottom: 40px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .shield-ring {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 4px dashed #00FF00;
+        border-radius: 50%;
+        animation: rotateRing 10s linear infinite;
+        box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+    }
+
+    .shield-ring::before {
+        content: '';
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        right: -10px;
+        bottom: -10px;
+        border: 2px solid rgba(0, 255, 0, 0.1);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .portal-shield i {
+        font-size: 60px;
+        color: #00FF00;
+        text-shadow: 0 0 20px #00FF00;
+        animation: pulseIcon 3s ease-in-out infinite;
+    }
+
+    @keyframes rotateRing {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes pulseIcon {
+
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.1);
+            opacity: 0.8;
+        }
+    }
+
+    /* ── Titles ── */
+    .portal-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 36px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 10px;
+        letter-spacing: 4px;
+        text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        opacity: 0;
+        animation: slideDown 0.8s ease forwards 0.2s;
+    }
+
+    .portal-subtitle {
+        font-family: 'Share Tech Mono', monospace;
+        color: #00cc88;
+        font-size: 14px;
+        letter-spacing: 2px;
+        margin-bottom: 50px;
+        opacity: 0;
+        animation: slideDown 0.8s ease forwards 0.4s;
+    }
+
+    /* ── Buttons Container ── */
+    .action-container {
+        display: flex;
+        gap: 30px;
+        opacity: 0;
+        animation: fadeUp 1s ease forwards 0.8s;
+        z-index: 10;
+    }
+
+    .cyber-card-btn {
+        width: 220px;
+        height: 280px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        background: rgba(0, 20, 5, 0.6);
+        border: 1px solid rgba(0, 255, 0, 0.3);
+        border-radius: 12px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cyber-card-btn:hover {
+        transform: translateY(-10px) scale(1.02);
+        background: rgba(0, 255, 0, 0.08);
+        border-color: #00FF00;
+        box-shadow: 0 0 40px rgba(0, 255, 0, 0.2);
+    }
+
+    .cyber-card-btn i {
+        font-size: 48px;
+        color: #00cc88;
+        margin-bottom: 25px;
+        transition: transform 0.4s ease;
+    }
+
+    .cyber-card-btn:hover i {
+        transform: scale(1.2) rotate(10deg);
+        color: #00FF00;
+        text-shadow: 0 0 15px #00FF00;
+    }
+
+    .btn-label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+    }
+
+    .btn-desc {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 12px;
+        color: #888;
+        text-align: center;
+        transition: color 0.3s;
+    }
+
+    .cyber-card-btn:hover .btn-desc {
+        color: #00cc88;
+    }
+
+    /* ── Corner Accents on Card ── */
+    .card-corner {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        border-color: #00FF00;
+        transition: all 0.3s;
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    .cc-tl {
+        top: 10px;
+        left: 10px;
+        border-top: 2px solid;
+        border-left: 2px solid;
+    }
+
+    .cc-br {
+        bottom: 10px;
+        right: 10px;
+        border-bottom: 2px solid;
+        border-right: 2px solid;
+    }
+
+    .cyber-card-btn:hover .card-corner {
+        opacity: 1;
+        width: 30px;
+        height: 30px;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-wrapper">
+    <!-- Animated Shield -->
+    <div class="portal-shield">
+        <div class="shield-ring"></div>
+        <i class="fas fa-user-shield"></i>
+    </div>
+
+    <!-- Title Group -->
+    <h1 class="portal-title">ACCESS PORTAL</h1>
+    <p class="portal-subtitle">SELECT AUTHORIZATION METHOD</p>
+
+    <!-- Interactive Cards -->
+    <div class="action-container">
+        <!-- Login Option -->
+        <a href="{{ url_for('auth.login') }}" class="cyber-card-btn" onclick="CyberSound.click()">
+            <div class="card-corner cc-tl"></div>
+            <div class="card-corner cc-br"></div>
+            <i class="fas fa-fingerprint"></i>
+            <span class="btn-label">LOGIN</span>
+            <span class="btn-desc">ACCESS EXISTING ACCOUNT</span>
+        </a>
+
+        <!-- Signup Option -->
+        <a href="{{ url_for('auth.signup_step1') }}" class="cyber-card-btn" onclick="CyberSound.click()">
+            <div class="card-corner cc-tl"></div>
+            <div class="card-corner cc-br"></div>
+            <i class="fas fa-user-plus"></i>
+            <span class="btn-label">SIGN UP</span>
+            <span class="btn-desc">CREATE SECURE IDENTITY</span>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/voice_assistant.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Play Page Transition Sound
+        if (typeof CyberSound !== 'undefined') {
+            CyberSound.transition();
+        }
+
+        // Voice Message: "Your system was set up successfully"
+        if (typeof CyberVoice !== 'undefined') {
+            // Small delay to let transition sound finish
+            setTimeout(function () {
+                CyberVoice.speak('Your system was set up successfully.');
+            }, 800);
+        }
+    });
+</script>
+{% endblock %}

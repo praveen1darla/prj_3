@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Login - CyberSecure{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Arial', sans-serif;
+        color: #00ff00;
+        overflow: hidden;
+    }
+
+    .auth-container {
+        width: 100%;
+        max-width: 500px;
+        padding: 20px;
+    }
+
+    .cyber-card {
+        background: rgba(20, 20, 40, 0.95);
+        border: 2px solid #00ff00;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .shield-icon {
+        font-size: 56px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        user-select: none;
+    }
+
+    .shield-icon:hover {
+        transform: scale(1.1);
+        text-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+    }
+
+    .shield-hint {
+        font-size: 11px;
+        color: rgba(0, 255, 0, 0.5);
+        margin-bottom: 15px;
+    }
+
+    .cyber-title {
+        font-size: 28px;
+        text-shadow: 0 0 10px #00ff00;
+        margin: 10px 0;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .cyber-subtitle {
+        font-size: 13px;
+        color: rgba(0, 255, 0, 0.7);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .cyber-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .cyber-input {
+        width: 100%;
+        padding: 12px;
+        background: rgba(0, 255, 0, 0.1);
+        border: 1px solid #00ff00;
+        color: #00ff00;
+        border-radius: 5px;
+        font-size: 14px;
+        font-family: 'Courier New', monospace;
+    }
+
+    .cyber-input::placeholder {
+        color: rgba(0, 255, 0, 0.5);
+    }
+
+    .cyber-input:focus {
+        outline: none;
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+    }
+
+    .cyber-btn {
+        width: 100%;
+        padding: 12px;
+        background: #00ff00;
+        color: #1a1a2e;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .cyber-btn:hover {
+        background: #00cc00;
+        box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .cyber-link {
+        color: #00ff00;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .cyber-link:hover {
+        text-decoration: underline;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 13px;
+        border-left: 4px solid;
+    }
+
+    .alert-danger {
+        background: rgba(255, 68, 68, 0.1);
+        border-left-color: #ff4444;
+        color: #ff6666;
+    }
+
+    .alert-critical {
+        background: rgba(255, 0, 0, 0.15);
+        border-left-color: #ff0000;
+        color: #ff0000;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="cyber-card">
+        <div class="auth-header">
+            <div class="shield-icon">🛡️</div>
+            <h1 class="cyber-title">CYBERSECURE</h1>
+            <p class="cyber-subtitle">Student Login Portal</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger">
+            <strong>❌ Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login" id="studentLoginForm">
+            <div class="form-group">
+                <label class="cyber-label"><i class="fas fa-user"></i> Student ID</label>
+                <input type="text" name="student_id" class="cyber-input" placeholder="Enter Student ID" required>
+            </div>
+
+            <div class="form-group">
+                <label class="cyber-label"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" name="password" class="cyber-input" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="cyber-btn">
+                <i class="fas fa-sign-in-alt"></i> LOGIN
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="/signup" class="cyber-link">Sign Up</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/voice_assistant.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Handle failed login with voice
+        const loginForm = document.getElementById('studentLoginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', function (e) {
+                // Voice will be triggered on failed login response from server
+                // For now, we capture if there's an error on page load
+                {% if error %}
+                if (typeof CyberVoice !== 'undefined') {
+                    CyberVoice.failedLoginAlert(1);
+                }
+                {% endif %}
+            });
+        }
+
+        // Lockout timer
+        {% if lockout_seconds %}
+        (function () {
+            let remaining = {{ lockout_seconds }};
+            const overlay = document.getElementById('lockoutOverlay');
+            if (overlay) {
+                overlay.classList.add('show');
+
+                // VOICE ALERT for lockout
+                if (typeof CyberVoice !== 'undefined') {
+                    CyberVoice.accountLockoutAlert(remaining);
+                }
+
+                function updateTimer() {
+                    if (remaining <= 0) {
+                        overlay.classList.remove('show');
+                        if (typeof CyberVoice !== 'undefined') {
+                            CyberVoice.speak('Account lockout expired. You may now try logging in again.');
+                        }
+                        return;
+                    }
+                    const timerElem = document.getElementById('lockoutTimer');
+                    if (timerElem) timerElem.textContent = remaining;
+                    remaining--;
+                    setTimeout(updateTimer, 1000);
+                }
+                updateTimer();
+            }
+        })();
+        {% endif %}
+    });
+</script>
+{% endblock %}
